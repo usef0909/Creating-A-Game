@@ -1,0 +1,31 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/traveler.gd" id="1_traveler"]
+
+[node name="Traveler" type="Node2D"]
+script = ExtResource("1_traveler")
+
+[node name="Coat" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-12, -5, 12, -5, 10, 18, -10, 18)
+color = Color(0.22, 0.54, 0.5, 1)
+
+[node name="Pack" type="Polygon2D" parent="."]
+position = Vector2(-12, 0)
+polygon = PackedVector2Array(-5, -8, 4, -8, 4, 12, -5, 12)
+color = Color(0.48, 0.31, 0.18, 1)
+
+[node name="Head" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-7, -19, -5, -27, 5, -27, 8, -19, 6, -9, -5, -9)
+color = Color(0.83, 0.63, 0.48, 1)
+
+[node name="Hat" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-11, -22, -8, -31, 8, -31, 12, -22)
+color = Color(0.77, 0.58, 0.22, 1)
+
+[node name="Name" type="Label" parent="."]
+offset_left = -42.0
+offset_top = -48.0
+offset_right = 52.0
+offset_bottom = -28.0
+text = "TRAVELER"
+horizontal_alignment = 1

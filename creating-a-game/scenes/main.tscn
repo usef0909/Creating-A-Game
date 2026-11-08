@@ -1,0 +1,90 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="3_enemy"]
+[ext_resource type="Script" path="res://scripts/enemy_spawner.gd" id="4_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/minimap.tscn" id="5_minimap"]
+[ext_resource type="PackedScene" path="res://scenes/shop_ui.tscn" id="6_shop_ui"]
+[ext_resource type="PackedScene" path="res://scenes/inventory_ui.tscn" id="7_inventory_ui"]
+
+[sub_resource type="NavigationPolygon" id="NavigationPolygon_world"]
+vertices = PackedVector2Array(-1000000, -1000000, 436, -1000000, 564, -1000000, 1000000, -1000000, -1000000, 206, 436, 206, 564, 206, 1000000, 206, -1000000, 334, 436, 334, 564, 334, 1000000, 334, -1000000, 1000000, 436, 1000000, 564, 1000000, 1000000, 1000000)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 5, 4), PackedInt32Array(1, 2, 6, 5), PackedInt32Array(2, 3, 7, 6), PackedInt32Array(4, 5, 9, 8), PackedInt32Array(6, 7, 11, 10), PackedInt32Array(8, 9, 13, 12), PackedInt32Array(9, 10, 14, 13), PackedInt32Array(10, 11, 15, 14)])
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_box"]
+size = Vector2(64, 64)
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_main")
+
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="."]
+navigation_polygon = SubResource("NavigationPolygon_world")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(360, 270)
+
+[node name="Box" type="StaticBody2D" parent="."]
+position = Vector2(500, 270)
+
+[node name="Visual" type="Polygon2D" parent="Box"]
+polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+color = Color(0.9, 0.45, 0.15, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Box"]
+shape = SubResource("RectangleShape2D_box")
+
+[node name="Enemy" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(760, 160)
+
+[node name="EnemySpawner" type="Node2D" parent="."]
+script = ExtResource("4_spawner")
+enemy_scene = ExtResource("3_enemy")
+
+[node name="SpawnTimer" type="Timer" parent="EnemySpawner"]
+wait_time = 2.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="PanelContainer" parent="HUD"]
+offset_left = 16.0
+offset_top = 16.0
+
+[node name="Stats" type="VBoxContainer" parent="HUD/Panel"]
+
+[node name="HealthLabel" type="Label" parent="HUD/Panel/Stats"]
+text = "HP"
+
+[node name="HealthBar" type="ProgressBar" parent="HUD/Panel/Stats"]
+custom_minimum_size = Vector2(220, 20)
+show_percentage = false
+
+[node name="StaminaLabel" type="Label" parent="HUD/Panel/Stats"]
+text = "SPRINT  100 / 100"
+
+[node name="StaminaBar" type="ProgressBar" parent="HUD/Panel/Stats"]
+custom_minimum_size = Vector2(220, 20)
+show_percentage = false
+
+[node name="TokenLabel" type="Label" parent="HUD/Panel/Stats"]
+text = "TOKENS  0"
+
+[node name="TravelerPrompt" type="Label" parent="HUD"]
+visible = false
+anchors_preset = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -170.0
+offset_top = -58.0
+offset_right = 170.0
+offset_bottom = -28.0
+text = "PRESS E TO OPEN TRAVELER SHOP"
+horizontal_alignment = 1
+
+[node name="Minimap" parent="HUD" instance=ExtResource("5_minimap")]
+
+[node name="ShopUI" parent="." instance=ExtResource("6_shop_ui")]
+
+[node name="InventoryUI" parent="." instance=ExtResource("7_inventory_ui")]

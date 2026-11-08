@@ -1,0 +1,39 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy.gd" id="1_enemy"]
+[ext_resource type="Texture2D" path="res://icon.svg" id="2_icon"]
+[ext_resource type="Resource" path="res://resources/enemy_default.tres" id="3_enemy_data"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_enemy"]
+radius = 16.0
+
+[node name="Enemy" type="CharacterBody2D" groups=["pushable", "enemies"]]
+collision_layer = 2
+collision_mask = 3
+script = ExtResource("1_enemy")
+enemy_data = ExtResource("3_enemy_data")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_icon")
+modulate = Color(1, 0.25, 0.25, 1)
+scale = Vector2(0.3, 0.3)
+
+[node name="BurnVisual" type="Node2D" parent="."]
+visible = false
+
+[node name="FlameLeft" type="Polygon2D" parent="BurnVisual"]
+position = Vector2(-8, -10)
+polygon = PackedVector2Array(-5, 6, -6, 0, -2, -8, 0, -3, 4, -9, 4, -1, 7, 5, 2, 8)
+color = Color(1, 0.34, 0.04, 0.95)
+
+[node name="FlameRight" type="Polygon2D" parent="BurnVisual"]
+position = Vector2(8, -7)
+polygon = PackedVector2Array(-5, 6, -6, 0, -2, -8, 0, -3, 4, -9, 4, -1, 7, 5, 2, 8)
+color = Color(1, 0.75, 0.08, 0.95)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_enemy")
+
+[node name="NavigationAgent2D" type="NavigationAgent2D" parent="."]
+radius = 16.0
+avoidance_enabled = true
