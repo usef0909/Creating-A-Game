@@ -1,10 +1,14 @@
 extends Node2D
 
 const TRAVELER_SCENE: PackedScene = preload("res://scenes/traveler.tscn")
-const WEAPON_SCENE: PackedScene = preload("res://scenes/weapon.tscn")
-const EMBER_WEAPON_SCENE: PackedScene = preload("res://scenes/weapon_ember.tscn")
 const EMBER_WEAPON_DATA: WeaponData = preload("res://resources/weapon_ember.tres")
 const BLASTER_WEAPON_DATA: WeaponData = preload("res://resources/weapon_default.tres")
+const ARMOR_OFFERS: Array[ArmorData] = [
+	preload("res://resources/armor_palisade_helm.tres"),
+	preload("res://resources/armor_cairn_chest.tres"),
+	preload("res://resources/armor_ridge_leggings.tres"),
+	preload("res://resources/armor_stoneward_boots.tres")
+]
 
 @onready var player: PlayerController = $Player
 @onready var health_label: Label = $HUD/Panel/Stats/HealthLabel
@@ -36,6 +40,7 @@ func _ready() -> void:
 	player.token_count_changed.connect(_on_token_count_changed)
 	shop_ui.connect("purchase_requested", _on_purchase_requested)
 	shop_ui.connect("leave_requested", _on_leave_requested)
+	shop_ui.connect("relocate_requested", _on_relocate_requested)
 	inventory_ui.connect("reorder_requested", _on_inventory_reorder_requested)
 	inventory_ui.connect("close_requested", _on_inventory_close_requested)
 	_on_health_changed(player.health, player.player_data.max_health)
@@ -99,20 +104,31 @@ func _spawn_traveler(previous_position: Variant = null) -> void:
 
 func _refresh_traveler_stock() -> void:
 	_shop_stock.clear()
-	for slot_index in 3:
-		_shop_stock.append({
+	var offer_pool: Array[Dictionary] = []
+	for blaster_copy in 2:
+		offer_pool.append({
 			"available": true,
 			"price": _rng.randi_range(10, 20),
-			"weapon_scene": WEAPON_SCENE,
 			"weapon_data": _weapon_data
 		})
-	var ember_slot := _rng.randi_range(0, 2)
-	_shop_stock[ember_slot] = {
+	offer_pool.append({
 		"available": true,
 		"price": _rng.randi_range(20, 30),
-		"weapon_scene": EMBER_WEAPON_SCENE,
 		"weapon_data": EMBER_WEAPON_DATA
-	}
+	})
+	if player.is_knight:
+		for armor_data in ARMOR_OFFERS:
+			var rolled_armor := armor_data.duplicate() as ArmorData
+			rolled_armor.resistance = _rng.randi_range(armor_data.min_resistance, armor_data.max_resistance)
+			offer_pool.append({
+				"available": true,
+				"offer_type": "armor",
+				"price": rolled_armor.price,
+				"armor_data": rolled_armor
+			})
+	offer_pool.shuffle()
+	for offer_index in mini(3, offer_pool.size()):
+		_shop_stock.append(offer_pool[offer_index])
 
 
 func _open_shop() -> void:
@@ -136,7 +152,7 @@ func _open_shop() -> void:
 
 func _open_inventory() -> void:
 	_inventory_is_open = true
-	inventory_ui.call("open_inventory", player.get_weapon_slots())
+	inventory_ui.call("open_inventory", player.get_weapon_slots(), player.is_knight, player.get_armor_slots())
 	get_tree().paused = true
 
 
@@ -144,7 +160,7 @@ func _on_inventory_reorder_requested(from_index: int, to_index: int) -> void:
 	if not _inventory_is_open:
 		return
 	if player.reorder_weapon_slots(from_index, to_index):
-		inventory_ui.call("refresh_inventory", player.get_weapon_slots())
+		inventory_ui.call("refresh_inventory", player.get_weapon_slots(), player.is_knight, player.get_armor_slots())
 
 
 func _on_inventory_close_requested() -> void:
@@ -162,14 +178,17 @@ func _on_purchase_requested(slot_index: int) -> void:
 	if not bool(offer.get("available", false)):
 		return
 	var price := int(offer.get("price", 0))
-	if not player.can_equip_weapon() or player.tokens < price:
+	var is_armor: bool = offer.get("offer_type", "weapon") == "armor"
+	if player.tokens < price or (is_armor and not player.is_knight) or (not is_armor and not player.can_equip_weapon()):
 		_refresh_shop_ui()
 		return
-	var weapon_scene := offer.get("weapon_scene", WEAPON_SCENE) as PackedScene
-	if not player.equip_weapon(weapon_scene):
-		return
+	if is_armor:
+		if not player.equip_armor(offer.get("armor_data") as ArmorData):
+			return
+	else:
+		if not player.equip_weapon(offer.get("weapon_data") as WeaponData):
+			return
 	if not player.spend_tokens(price):
-		player.get_child(player.get_child_count() - 1).queue_free()
 		return
 
 	offer["available"] = false
@@ -195,6 +214,14 @@ func _refresh_shop_ui() -> void:
 
 
 func _on_leave_requested() -> void:
+	if not _shop_is_open:
+		return
+	shop_ui.visible = false
+	get_tree().paused = false
+	_shop_is_open = false
+
+
+func _on_relocate_requested() -> void:
 	if not _shop_is_open:
 		return
 	var previous_position: Variant = _traveler.global_position if is_instance_valid(_traveler) else null

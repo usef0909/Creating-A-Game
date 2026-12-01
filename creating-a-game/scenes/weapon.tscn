@@ -1,15 +1,31 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://cqor5ktgxc4kc"]
 
-[ext_resource type="Script" path="res://scripts/weapon.gd" id="1_weapon"]
-[ext_resource type="Resource" path="res://resources/weapon_default.tres" id="2_weapon_data"]
+[ext_resource type="Script" uid="uid://b7rh5o4pioo3d" path="res://scripts/weapon.gd" id="1_weapon"]
+[ext_resource type="Resource" uid="uid://dcxrr0jumq8fa" path="res://resources/weapon_default.tres" id="2_weapon_data"]
 
-[node name="Weapon" type="Node2D" groups=["equipped_weapons"]]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ray"]
+size = Vector2(2, 24)
+
+[node name="Weapon" type="Node2D" unique_id=347531352 groups=["equipped_weapons"]]
 script = ExtResource("1_weapon")
 weapon_data = ExtResource("2_weapon_data")
 
-[node name="Visual" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-2, -5, 13, -5, 18, 0, 13, 5, -2, 5)
-color = Color(0.3, 0.32, 0.38, 1)
+[node name="WeaponVisual" type="Sprite2D" parent="." unique_id=1055952049]
 
-[node name="Muzzle" type="Marker2D" parent="."]
+[node name="Muzzle" type="Marker2D" parent="." unique_id=640352888]
 position = Vector2(18, 0)
+
+[node name="DamageRay" type="ShapeCast2D" parent="." unique_id=338740000]
+position = Vector2(18, 0)
+shape = SubResource("RectangleShape2D_ray")
+target_position = Vector2(400, 0)
+max_results = 64
+collision_mask = 2
+
+[node name="FiringEffect" type="AnimatedSprite2D" parent="." unique_id=1328089683]
+visible = false
+z_index = 1
+position = Vector2(33, 0)
+offset = Vector2(72, -2)
+
+[connection signal="animation_finished" from="FiringEffect" to="." method="_on_firing_effect_animation_finished"]

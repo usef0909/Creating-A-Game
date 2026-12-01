@@ -9,7 +9,7 @@ tags:
 
 ## Role
 
-`creating-a-game/scenes/main.tscn` is the starting scene selected by `run/main_scene` in `creating-a-game/project.godot`. The viewport is 960 × 540 with canvas item stretching and an expanding aspect ratio. `creating-a-game/scripts/main.gd` connects player health, stamina, and token signals to the HUD, initializes health and stamina maximums from `PlayerData`, and coordinates [[Traveler and Shop]], [[Weapon Inventory]], and the minimap.
+`creating-a-game/scenes/main.tscn` is the gameplay scene loaded after the player completes [[Main Menu and Selection]]. The project startup scene is `creating-a-game/scenes/menu.tscn`, selected by `run/main_scene` in `creating-a-game/project.godot`. The viewport is 960 × 540 with canvas item stretching and an expanding aspect ratio. `creating-a-game/scripts/main.gd` connects player health, stamina, and token signals to the HUD, initializes health and stamina maximums from `PlayerData`, and coordinates [[Traveler and Shop]], [[Weapon Inventory]], and the minimap.
 
 ## Node hierarchy and contents
 
@@ -42,22 +42,25 @@ The world navigation polygon is divided into eight connected cells. It leaves a 
 
 [[Game Plan]] records the intended complete game and phased roadmap; this scene is the current playable prototype.
 
+At startup, `creating-a-game/scripts/menu.gd` on [[Main Menu and Selection]] chooses the initial player weapon and then changes to this gameplay scene.
+
 [[Player Scene]] contains the player's body, camera, push area, and starting weapon. [[Enemy Chaser]] documents the target-following and route commitment behavior. [[Enemy Spawner]] covers ongoing single and pack spawns. The HUD remains fixed in screen space because it is a `CanvasLayer`; the shop uses its own higher-layer canvas and pauses the world while open.
 
 ## System connections
 
 - [[Player Controller]] reads the project input map, controls the player body, and emits health and stamina signals.
+- [[Main Menu and Selection]] chooses the run's character and initial weapon and transitions into this scene. Knight uses the same base player resource as Default Player and enables armor behavior through the selected character ID; see [[Knight and Armor]].
 - [[Auto-Target Weapon]] finds the nearest valid enemy and creates [[Enemy Projectile]] instances.
 - [[Enemy Chaser]] attacks the player, takes projectile damage, collides with other enemies, and follows the player across the navigation region.
 - [[Enemy Chaser]] creates [[Token Pickup]] instances when killed; the player collects them and [[Game HUD]] displays the running total.
 - [[Enemy Spawner]] finds the player through the `player` group and adds enemies to the current main scene.
 - [[Game HUD]] receives the player signals through `creating-a-game/scripts/main.gd`.
 - [[Traveler and Shop]] is coordinated by `creating-a-game/scripts/main.gd`; traveler position is supplied to the HUD minimap and token purchases call the player inventory and currency methods.
-- `main.gd` routes E to [[Traveler and Shop]] within 76 pixels of the traveler; elsewhere it opens [[Weapon Inventory]]. Both overlays pause the world.
+- `main.gd` routes E to [[Traveler and Shop]] within 76 pixels of the traveler; elsewhere it opens [[Weapon Inventory]]. Both overlays pause the world. The inventory shows armor slots only for Knight.
 
 ## Verification
 
-The user confirmed playtests for combat, token drops and pickups, traveler shop behavior, and the weapon inventory, including E routing, slot swaps and moves, and weapon position updates. The headless integration check is `creating-a-game/tests/combat_smoke_test.gd`; run it with Godot using `--headless --path creating-a-game --script res://tests/combat_smoke_test.gd`. It checks enemy spawning, targeting and damage, long-distance pursuit, obstacle routes, and contact pushing.
+The user confirmed playtests for combat, token drops and pickups, traveler shop behavior, weapon inventory, the main menu/selection flow, and the Knight armor system. The menu layout's prompt width and weapon icon sizing were corrected after playtest feedback. The headless integration check is `creating-a-game/tests/combat_smoke_test.gd`; run it with Godot using `--headless --path creating-a-game --script res://tests/combat_smoke_test.gd`. It checks enemy spawning, targeting and damage, long-distance pursuit, obstacle routes, and contact pushing.
 
 ## Related notes
 
@@ -70,4 +73,5 @@ The user confirmed playtests for combat, token drops and pickups, traveler shop 
 - [[Token Pickup]]
 - [[Traveler and Shop]]
 - [[Weapon Inventory]]
+- [[Knight and Armor]]
 - [[Game HUD]]

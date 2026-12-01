@@ -5,6 +5,7 @@ extends Resource
 @export var chase_speed: float = 180.0
 @export var attack_range: float = 42.0
 @export var attack_damage: float = 10.0
+@export_range(0, 20, 1) var attack_strength: int = 1
 @export var attack_interval: float = 1.0
 @export var path_desired_distance: float = 4.0
 @export var target_desired_distance: float = 24.0

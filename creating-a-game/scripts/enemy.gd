@@ -79,7 +79,7 @@ func _physics_process(delta: float) -> void:
 	if global_position.distance_to(player.global_position) <= enemy_data.attack_range:
 		_attack_cooldown -= delta
 		if _attack_cooldown <= 0.0:
-			player.take_damage(enemy_data.attack_damage)
+			player.take_damage(enemy_data.attack_damage, enemy_data.attack_strength)
 			_attack_cooldown = enemy_data.attack_interval
 	else:
 		_attack_cooldown = 0.0

@@ -1,9 +1,10 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
 [ext_resource type="Texture2D" path="res://icon.svg" id="2_icon"]
-[ext_resource type="PackedScene" path="res://scenes/weapon_ember.tscn" id="3_weapon"]
+[ext_resource type="PackedScene" path="res://scenes/weapon.tscn" id="3_weapon"]
 [ext_resource type="Resource" path="res://resources/player_default.tres" id="4_player_data"]
+[ext_resource type="SpriteFrames" path="res://resources/player_walk_frames.tres" id="5_walk_frames"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_player"]
 radius = 20.0
@@ -16,8 +17,16 @@ collision_layer = 4
 collision_mask = 1
 script = ExtResource("1_player")
 player_data = ExtResource("4_player_data")
+weapon_scene = ExtResource("3_weapon")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("5_walk_frames")
+animation = &"walk_down"
+texture_filter = 2
+scale = Vector2(0.25, 0.25)
+
+[node name="KnightSprite" type="Sprite2D" parent="."]
+visible = false
 texture = ExtResource("2_icon")
 scale = Vector2(0.35, 0.35)
 

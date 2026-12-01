@@ -2,6 +2,7 @@ extends CanvasLayer
 
 signal purchase_requested(slot_index: int)
 signal leave_requested
+signal relocate_requested
 
 var _stock: Array[Dictionary] = []
 var _weapon_data: WeaponData
@@ -77,10 +78,10 @@ func _build_interface() -> void:
 	panel.anchor_top = 0.5
 	panel.anchor_right = 0.5
 	panel.anchor_bottom = 0.5
-	panel.offset_left = -390.0
-	panel.offset_top = -245.0
-	panel.offset_right = 390.0
-	panel.offset_bottom = 245.0
+	panel.offset_left = -465.0
+	panel.offset_top = -258.0
+	panel.offset_right = 465.0
+	panel.offset_bottom = 258.0
 	panel.add_theme_stylebox_override("panel", _panel_style(Color(0.075, 0.09, 0.11, 1.0), Color(0.36, 0.42, 0.44, 1.0), 2))
 	screen.add_child(panel)
 
@@ -111,13 +112,21 @@ func _build_interface() -> void:
 	layout.add_child(_progress_label)
 
 	_cards_row = HBoxContainer.new()
+	_cards_row.custom_minimum_size.y = 270
+	_cards_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_cards_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_cards_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_cards_row.add_theme_constant_override("separation", 12)
 	layout.add_child(_cards_row)
 
 	var footer := HBoxContainer.new()
 	footer.alignment = BoxContainer.ALIGNMENT_END
 	layout.add_child(footer)
+	var relocate_button := Button.new()
+	relocate_button.text = "RELOCATE"
+	relocate_button.custom_minimum_size = Vector2(150, 42)
+	relocate_button.pressed.connect(func() -> void: relocate_requested.emit())
+	footer.add_child(relocate_button)
 	var leave_button := Button.new()
 	leave_button.text = "LEAVE"
 	leave_button.custom_minimum_size = Vector2(150, 42)
@@ -140,10 +149,11 @@ func _update_interface() -> void:
 
 func _create_offer_card(index: int) -> Control:
 	var offer: Dictionary = _stock[index]
+	if offer.get("offer_type", "weapon") == "armor":
+		return _create_armor_offer_card(index, offer)
 	var offer_data := offer.get("weapon_data", _weapon_data) as WeaponData
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(230, 274)
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.custom_minimum_size = Vector2(205, 274)
 	card.add_theme_stylebox_override("panel", _panel_style(Color(0.12, 0.14, 0.16, 1.0), Color(0.42, 0.46, 0.47, 1.0), 1))
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override("separation", 7)
@@ -196,6 +206,50 @@ func _create_offer_card(index: int) -> Control:
 		buy_button.disabled = _token_count < price or _weapon_count >= 6
 		if _weapon_count >= 6:
 			buy_button.text = "WEAPON LIMIT"
+		var slot_index := index
+		buy_button.pressed.connect(func() -> void: purchase_requested.emit(slot_index))
+	content.add_child(buy_button)
+	return card
+
+
+func _create_armor_offer_card(index: int, offer: Dictionary) -> Control:
+	var armor_data := offer.get("armor_data") as ArmorData
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(205, 274)
+	card.add_theme_stylebox_override("panel", _panel_style(Color(0.12, 0.14, 0.16, 1.0), Color(0.42, 0.46, 0.47, 1.0), 1))
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 7)
+	card.add_child(content)
+	var icon_holder := CenterContainer.new()
+	icon_holder.custom_minimum_size = Vector2(0, 90)
+	content.add_child(icon_holder)
+	if armor_data != null and armor_data.icon_texture != null:
+		var icon := TextureRect.new()
+		icon.texture = armor_data.icon_texture
+		icon.custom_minimum_size = Vector2(82, 72)
+		icon.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon_holder.add_child(icon)
+	var title := Label.new()
+	title.text = armor_data.display_name if armor_data != null else "Armor"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.add_theme_font_size_override("font_size", 16)
+	content.add_child(title)
+	var stats := Label.new()
+	stats.text = "%s\nRESISTANCE: %d" % [armor_data.get_slot_name(), armor_data.resistance] if armor_data != null else "Armor"
+	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	content.add_child(stats)
+	var buy_button := Button.new()
+	buy_button.custom_minimum_size = Vector2(0, 42)
+	buy_button.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	if not bool(offer.get("available", false)):
+		buy_button.text = "SOLD OUT"
+		buy_button.disabled = true
+	else:
+		var price := int(offer.get("price", 0))
+		buy_button.text = "BUY  ·  %d TOKENS" % price
+		buy_button.disabled = _token_count < price
 		var slot_index := index
 		buy_button.pressed.connect(func() -> void: purchase_requested.emit(slot_index))
 	content.add_child(buy_button)

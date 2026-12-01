@@ -26,7 +26,7 @@ The scene assigns `res://resources/enemy_default.tres` to its `enemy_data` expor
 ## Health and attack
 
 - `creating-a-game/scripts/enemy.gd` reads its tunable values from `EnemyData`; `creating-a-game/resources/enemy_default.tres` sets the current defaults. Health starts at 40. `take_damage(amount)` clamps health at zero, emits `died`, then queues the enemy for deletion.
-- The default enemy chases at 180 px/s. At 42 pixels from the player it calls `PlayerController.take_damage(10)` once per second; leaving attack range resets the cooldown. The resource also sets path desired distance to 4, target desired distance to 24, maximum path deviation to 64, and enables avoidance.
+- The default enemy chases at 180 px/s. At 42 pixels from the player it calls `PlayerController.take_damage(attack_damage, attack_strength)` once per second; current values are damage 10 and Attack Strength 1. Leaving attack range resets the cooldown. The resource also sets path desired distance to 4, target desired distance to 24, maximum path deviation to 64, and enables avoidance. For Knight armor mitigation, see [[Knight and Armor]].
 - On death, `_drop_tokens()` creates individual pickups around the enemy before it is freed. Each enemy drops 1 or 2 by default; `EnemyData.bonus_token_drop_chance` is 0.03, in which case the drop count is 3–5. `EnemyData.token_pickup_scene` selects the scene used for each drop. See [[Token Pickup]].
 - [[Auto-Target Weapon]] scans the `enemies` group and hits enemies through [[Enemy Projectile]].
 
@@ -56,3 +56,4 @@ The navigation gap around the box in [[Main Scene]] is 32 pixels from its collis
 - [[Auto-Target Weapon]]
 - [[Enemy Projectile]]
 - [[Token Pickup]]
+- [[Knight and Armor]]

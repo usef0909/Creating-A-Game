@@ -1,19 +1,187 @@
-[gd_resource type="Resource" script_class="WeaponData" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://bml3lkt41e6hg"]
 
-[ext_resource type="Script" path="res://resources/weapon_data.gd" id="1_weapon_data"]
-[ext_resource type="PackedScene" path="res://scenes/projectile.tscn" id="2_projectile"]
-[ext_resource type="Texture2D" path="res://assets/weapon_ember_icon.svg" id="3_weapon_icon"]
+[ext_resource type="Texture2D" uid="uid://cv3k0j533uwdt" path="res://assets/ttrpg_legacy_magic_staff_1.0/Wand/wand_09.png" id="1_fg8sd"]
+[ext_resource type="Texture2D" uid="uid://c10keofuf1xg" path="res://assets/pvfx-foundry-thirteen-spritesheets/effects/fire/fire-breath/lit/grid/sprite-sheet.png" id="1_rg8y3"]
+[ext_resource type="Script" uid="uid://cyxjoyx44kuxi" path="res://resources/weapon_data.gd" id="1_weapon_data"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xvwlg"]
+atlas = ExtResource("1_rg8y3")
+region = Rect2(0, 0, 160, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ko3s8"]
+atlas = ExtResource("1_rg8y3")
+region = Rect2(160, 0, 160, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_papef"]
+atlas = ExtResource("1_rg8y3")
+region = Rect2(320, 0, 160, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0c582"]
+atlas = ExtResource("1_rg8y3")
+region = Rect2(480, 0, 160, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u8ex8"]
+atlas = ExtResource("1_rg8y3")
+region = Rect2(640, 0, 160, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fb5lp"]
+atlas = ExtResource("1_rg8y3")
+region = Rect2(800, 0, 160, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5raww"]
+atlas = ExtResource("1_rg8y3")
+region = Rect2(960, 0, 160, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g6oy0"]
+atlas = ExtResource("1_rg8y3")
+region = Rect2(1120, 0, 160, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ps8qk"]
+atlas = ExtResource("1_rg8y3")
+region = Rect2(0, 96, 160, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2m8jt"]
+atlas = ExtResource("1_rg8y3")
+region = Rect2(160, 96, 160, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6dx5j"]
+atlas = ExtResource("1_rg8y3")
+region = Rect2(320, 96, 160, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qdd3b"]
+atlas = ExtResource("1_rg8y3")
+region = Rect2(480, 96, 160, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pd35t"]
+atlas = ExtResource("1_rg8y3")
+region = Rect2(640, 96, 160, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1pyqf"]
+atlas = ExtResource("1_rg8y3")
+region = Rect2(800, 96, 160, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3kmei"]
+atlas = ExtResource("1_rg8y3")
+region = Rect2(960, 96, 160, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iekc4"]
+atlas = ExtResource("1_rg8y3")
+region = Rect2(1120, 96, 160, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2mwks"]
+atlas = ExtResource("1_rg8y3")
+region = Rect2(0, 192, 160, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cq636"]
+atlas = ExtResource("1_rg8y3")
+region = Rect2(160, 192, 160, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t7v4e"]
+atlas = ExtResource("1_rg8y3")
+region = Rect2(320, 192, 160, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_72wdl"]
+atlas = ExtResource("1_rg8y3")
+region = Rect2(480, 192, 160, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gtdyp"]
+atlas = ExtResource("1_rg8y3")
+region = Rect2(640, 192, 160, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fqsh6"]
+atlas = ExtResource("1_rg8y3")
+region = Rect2(800, 192, 160, 96)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_w70tn"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xvwlg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ko3s8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_papef")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0c582")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u8ex8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fb5lp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5raww")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g6oy0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ps8qk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2m8jt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6dx5j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qdd3b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pd35t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1pyqf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3kmei")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iekc4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2mwks")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cq636")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t7v4e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_72wdl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gtdyp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fqsh6")
+}],
+"loop": 0,
+"name": &"Fire Breath",
+"speed": 11.0
+}]
 
 [resource]
 script = ExtResource("1_weapon_data")
 display_name = "Ember Caster"
-icon_texture = ExtResource("3_weapon_icon")
-target_range = 400.0
-fire_interval = 0.65
+icon_texture = ExtResource("1_fg8sd")
+weapon_texture = ExtResource("1_fg8sd")
+weapon_scale = 0.1
+weapon_rotation_degrees = 55.6
+weapon_offset = Vector2(6, 0)
+muzzle_offset = Vector2(33, 0)
+target_range = 100.0
+fire_interval = 2.0
 projectile_damage = 12.0
-projectile_scene = ExtResource("2_projectile")
+attack_mode = 1
+raycast_width = 30.0
+raycast_length = 100.0
+firing_animation = SubResource("SpriteFrames_w70tn")
 burn_damage_per_tick = 1.0
-burn_tick_interval = 0.5
 burn_duration = 3.0
 burn_spread_radius = 90.0
-burn_spread_interval = 0.75

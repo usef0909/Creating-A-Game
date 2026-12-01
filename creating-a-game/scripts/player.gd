@@ -6,20 +6,32 @@ signal stamina_changed(current: float, maximum: float)
 signal token_count_changed(current: int)
 
 @onready var push_area: Area2D = $PushArea
+@onready var player_sprite: AnimatedSprite2D = $Sprite2D
+@onready var knight_sprite: Sprite2D = $KnightSprite
 
 @export var player_data: PlayerData
+@export var weapon_scene: PackedScene
 
 var health: float = 0.0
 var stamina: float = 0.0
 var tokens: int = 0
 var is_dead: bool = false
+var is_knight: bool = false
 var _is_sprinting: bool = false
 var _sprint_locked_until_half: bool = false
 var _regen_delay_remaining: float = 0.0
 var _weapon_slots: Array[Node2D] = []
+var _armor_slots: Array[ArmorData] = []
+var _facing_animation: StringName = &"walk_down"
 
 
 func _ready() -> void:
+	is_knight = RunConfig.selected_character_id == RunConfig.CHARACTER_KNIGHT
+	knight_sprite.visible = is_knight
+	player_sprite.visible = not is_knight
+	for slot_index in 4:
+		_armor_slots.append(null)
+	_apply_selected_starting_weapon()
 	for child in get_children():
 		if child.is_in_group("equipped_weapons") and child is Node2D:
 			_weapon_slots.append(child as Node2D)
@@ -32,10 +44,18 @@ func _ready() -> void:
 	stamina_changed.emit(stamina, player_data.max_stamina)
 
 
+func _apply_selected_starting_weapon() -> void:
+	var current_weapon := get_node_or_null("Weapon") as AutoTargetWeapon
+	if current_weapon == null or RunConfig.starting_weapon_data == null:
+		return
+	current_weapon.configure_weapon(RunConfig.starting_weapon_data)
+
+
 func _physics_process(delta: float) -> void:
 	if is_dead:
 		velocity = Vector2.ZERO
 		move_and_slide()
+		_update_walk_animation(Vector2.ZERO, false)
 		return
 
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -63,6 +83,31 @@ func _physics_process(delta: float) -> void:
 	velocity = direction * current_speed
 	_push_collided_enemies(direction, current_speed)
 	move_and_slide()
+	_update_walk_animation(direction, get_real_velocity().length_squared() > 1.0)
+
+
+func _update_walk_animation(direction: Vector2, is_moving: bool) -> void:
+	if is_knight:
+		return
+	if not direction.is_zero_approx():
+		_facing_animation = _animation_for_direction(direction)
+	if not is_moving:
+		if player_sprite.animation != _facing_animation:
+			player_sprite.animation = _facing_animation
+		player_sprite.stop()
+		player_sprite.frame = 0
+		return
+	if player_sprite.animation != _facing_animation:
+		player_sprite.play(_facing_animation)
+	elif not player_sprite.is_playing():
+		player_sprite.play()
+	player_sprite.speed_scale = 1.35 if _is_sprinting else 1.0
+
+
+func _animation_for_direction(direction: Vector2) -> StringName:
+	if absf(direction.x) > absf(direction.y):
+		return &"walk_right" if direction.x > 0.0 else &"walk_left"
+	return &"walk_down" if direction.y > 0.0 else &"walk_up"
 
 
 func _push_collided_enemies(direction: Vector2, push_speed: float) -> void:
@@ -78,9 +123,13 @@ func _push_collided_enemies(direction: Vector2, push_speed: float) -> void:
 		collider.call("apply_push", direction, push_speed)
 
 
-func take_damage(amount: float) -> void:
+func take_damage(amount: float, attack_strength: int = 0) -> void:
 	if is_dead or amount <= 0.0:
 		return
+	if is_knight:
+		amount = _calculate_armored_damage(amount, attack_strength)
+		if amount <= 0.0:
+			return
 
 	health = maxf(0.0, health - amount)
 	health_changed.emit(health, player_data.max_health)
@@ -88,6 +137,56 @@ func take_damage(amount: float) -> void:
 		is_dead = true
 		_is_sprinting = false
 		velocity = Vector2.ZERO
+
+
+func equip_armor(armor_data: ArmorData) -> bool:
+	if not is_knight or armor_data == null:
+		return false
+	var slot_index := int(armor_data.armor_slot)
+	if slot_index < 0 or slot_index >= _armor_slots.size():
+		return false
+	_armor_slots[slot_index] = armor_data
+	return true
+
+
+func get_armor_slots() -> Array[ArmorData]:
+	return _armor_slots.duplicate()
+
+
+func get_armor_for_slot(slot_index: int) -> ArmorData:
+	if slot_index < 0 or slot_index >= _armor_slots.size():
+		return null
+	return _armor_slots[slot_index]
+
+
+func _calculate_armored_damage(damage_dealt: float, attack_strength: int) -> float:
+	var armor_pieces: Array[Dictionary] = []
+	for armor in _armor_slots:
+		if is_instance_valid(armor):
+			armor_pieces.append({"resistance": armor.resistance})
+		else:
+			armor_pieces.append({"resistance": 0})
+	armor_pieces.sort_custom(func(left: Dictionary, right: Dictionary) -> bool:
+		return int(left["resistance"]) > int(right["resistance"])
+	)
+
+	var strength_remaining := maxi(0, attack_strength)
+	var broken_pieces := 0
+	var effective_resistance := 0
+	for armor_piece in armor_pieces:
+		var resistance := int(armor_piece["resistance"])
+		if resistance > 0 and strength_remaining > 0:
+			var strength_applied := mini(resistance, strength_remaining)
+			resistance -= strength_applied
+			strength_remaining -= strength_applied
+			if resistance == 0:
+				broken_pieces += 1
+		effective_resistance += resistance
+
+	if damage_dealt <= float(effective_resistance):
+		return 0.0
+	var divisor := maxf(1.0, float(effective_resistance) / 4.0 - float(broken_pieces))
+	return minf(damage_dealt, (damage_dealt - float(effective_resistance)) / divisor)
 
 
 func collect_tokens(amount: int) -> void:
@@ -119,13 +218,16 @@ func can_equip_weapon() -> bool:
 	return get_weapon_count() < 6
 
 
-func equip_weapon(weapon_scene: PackedScene) -> bool:
-	if not can_equip_weapon() or weapon_scene == null:
+func equip_weapon(weapon_data: WeaponData) -> bool:
+	if not can_equip_weapon() or weapon_data == null:
 		return false
 
-	var weapon := weapon_scene.instantiate() as Node2D
+	if weapon_scene == null:
+		return false
+	var weapon := weapon_scene.instantiate() as AutoTargetWeapon
 	if weapon == null:
 		return false
+	weapon.weapon_data = weapon_data
 
 	var weapon_index := _weapon_slots.find(null)
 	if weapon_index < 0:

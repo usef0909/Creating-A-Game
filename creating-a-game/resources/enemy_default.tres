@@ -9,6 +9,7 @@ max_health = 40.0
 chase_speed = 180.0
 attack_range = 42.0
 attack_damage = 10.0
+attack_strength = 1
 attack_interval = 1.0
 path_desired_distance = 4.0
 target_desired_distance = 24.0

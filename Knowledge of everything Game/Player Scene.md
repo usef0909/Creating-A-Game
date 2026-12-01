@@ -13,21 +13,23 @@ tags:
 
 ```text
 Player (CharacterBody2D, group: player; collision layer 4, mask 1)
-├── Sprite2D — res://icon.svg, scale (0.35, 0.35)
+├── Sprite2D (AnimatedSprite2D) — walk frames for the default character
+├── KnightSprite (Sprite2D) — shown only for Knight
 ├── CollisionShape2D — CircleShape2D, radius 20
 ├── Camera2D — enabled
 ├── PushArea (Area2D, collision layer 0, mask 2)
 │   └── CollisionShape2D — CircleShape2D, radius 26
-└── Weapon (instance of scenes/weapon_ember.tscn) at local position (30, 0)
+└── Weapon (instance of scenes/weapon.tscn) at local position (30, 0)
 ```
 
 The root scene assigns `res://resources/player_default.tres` to the `player_data` export. This `PlayerData` resource is defined by `creating-a-game/resources/player_data.gd` and supplies movement, health, and stamina tuning used by [[Player Controller]]. The player body collides with world layer 1, including the box, and ignores enemy layer 2 so enemies do not reduce player movement. `PushArea` detects enemies in front of the player's movement and transfers the player's current speed while contact continues; see [[Player Controller]] and [[Enemy Chaser]]. The camera follows the player, while [[Game HUD]] remains screen-fixed in its separate `CanvasLayer` in [[Main Scene]].
 
-The player starts with the side-mounted Ember Caster (`creating-a-game/scenes/weapon_ember.tscn`), which uses the shared `creating-a-game/scripts/weapon.gd` targeting behavior and launches [[Enemy Projectile]] scenes toward its locked target. Its root keeps the node name `Weapon` because `creating-a-game/scripts/main.gd` reads the player's starting weapon through `$Player/Weapon`. Purchases from [[Traveler and Shop]] can add either Blaster or Ember Caster instances at distinct radial offsets, up to six total. [[Weapon Inventory]] uses those numbered slots as the holding order; rearranging slots also changes the corresponding weapons' radial positions around this player root.
+The embedded `Weapon` node uses the shared `creating-a-game/scenes/weapon.tscn` scene. `creating-a-game/scripts/player.gd` configures that node with `RunConfig.starting_weapon_data` during `_ready()`; [[Main Menu and Selection]] chooses the resource before a run. Weapons use shared targeting code but select projectile or ray behavior from their resource; see [[Auto-Target Weapon]] and [[Enemy Projectile]]. Purchases from [[Traveler and Shop]] can add Blaster or Ember Caster instances at distinct radial offsets, up to six total. [[Weapon Inventory]] uses those numbered slots as the holding order; rearranging slots also changes the corresponding weapons' radial positions around this player root.
 
 ## Related notes
 
 - [[Main Scene]]
+- [[Main Menu and Selection]]
 - [[Player Controller]]
 - [[Auto-Target Weapon]]
 - [[Enemy Projectile]]
